@@ -21,6 +21,11 @@ def build():
             content = content.replace('"/kyno/', '"/')
             content = content.replace("'/kyno/", "'/")
             path.write_text(content, encoding="utf-8")
+    # Preview hosts must not compete with the canonical production domain.
+    (OUTPUT / "_headers").write_text(
+        "https://kyno-h6rz.netlify.app/*\n  X-Robots-Tag: noindex\n",
+        encoding="utf-8",
+    )
     (OUTPUT / "robots.txt").write_text(
         "User-agent: *\nAllow: /\nSitemap: " + NEW + "sitemap.xml\n",
         encoding="utf-8",

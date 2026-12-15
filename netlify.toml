@@ -1,0 +1,15 @@
+[build]
+  command = "python3 site-src/build-netlify.py"
+  publish = "netlify-site"
+
+# Keep old project-prefix links working on the new host.
+[[redirects]]
+  from = "/kyno"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/kyno/*"
+  to = "/:splat"
+  status = 301
+

@@ -3,7 +3,7 @@ name: Deploy site to Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**"]
+    paths: ["site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -29,3 +29,24 @@ jobs:
           path: site/
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify published website and essential assets
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="${PAGE_URL%/}/"
+          for path in "" "style.css" "main.js" "mark.svg" "docs/"; do
+            output="$(mktemp)"
+            echo "Checking ${base}${path}"
+            curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 10 --connect-timeout 10 --max-time 25 "${base}${path}" -o "$output"
+            test -s "$output"
+            case "$path" in
+              "") grep -Fq 'Kyno — versioned direction for AI agents' "$output" ;;
+              "style.css") grep -Fq -- '--bg:' "$output" ;;
+              "main.js") grep -Fq 'prefers-reduced-motion' "$output" ;;
+              "mark.svg") grep -Fq '<svg' "$output" ;;
+              "docs/") grep -Fq 'Kyno documentation' "$output" ;;
+            esac
+            rm "$output"
+          done

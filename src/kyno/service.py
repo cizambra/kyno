@@ -277,6 +277,17 @@ class ControlPlane:
             raise UnknownVersionError(f"constitution '{name}' version {version} not found")
         return selected
 
+    def _history_through(
+        self, name: str, last_seen_version: int, head_version: int
+    ) -> list[ConstitutionVersion]:
+        # A writer can append between head() and versions_after(). Keep the
+        # history, flags and notes on the same immutable revision as the body.
+        return [
+            v
+            for v in self._store.versions_after(name, last_seen_version)
+            if v.version <= head_version
+        ]
+
     def changes_since(
         self, last_seen_version: int, constitution_key: str | None = None
     ) -> ChangesSince:
@@ -292,7 +303,7 @@ class ControlPlane:
             raise UnknownVersionError(
                 f"last_seen_version {last_seen_version} > current {head.version}"
             )
-        newer = self._store.versions_after(name, last_seen_version)
+        newer = self._history_through(name, last_seen_version, head.version)
         changed = bool(newer)
         return ChangesSince(
             constitution_key=name,
@@ -348,7 +359,7 @@ class ControlPlane:
             return None
         history = None
         if pub.history_public:
-            newest_first = reversed(self._store.versions_after(name, 0))
+            newest_first = reversed(self._history_through(name, 0, head.version))
             history = tuple(
                 PublicVersion(version=v.version, changed_at=v.created_at, change_note=v.change_note)
                 for v in newest_first

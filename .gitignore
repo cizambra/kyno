@@ -10,3 +10,4 @@ dist/
 .superpowers/
 .coverage
 netlify-site/
+pages-site/

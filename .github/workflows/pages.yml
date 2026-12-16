@@ -3,8 +3,14 @@ name: Deploy site to Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml", "site-src/verify-website.py"]
+    paths: ["site/**", ".github/workflows/pages.yml", "site-src/build-pages.py", "site-src/verify-website.py"]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Redirect to Netlify, or temporarily restore the full fallback site"
+        type: choice
+        options: [redirect, fallback]
+        default: redirect
 
 permissions:
   contents: read
@@ -21,15 +27,29 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      PAGES_MODE: ${{ inputs.mode || 'redirect' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Build Pages artifact
+        run: python3 site-src/build-pages.py --mode "$PAGES_MODE"
+      - name: Verify destination before replacing the fallback site
+        if: env.PAGES_MODE == 'redirect'
+        run: |
+          python3 site-src/verify-website.py https://kyno.epicureandigital.com/ \
+            --expected-legacy-sitemap site/sitemap.xml --attempts 5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site/
+          path: pages-site/
       - id: deployment
         uses: actions/deploy-pages@v4
       - name: Verify published website and essential assets
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: python3 site-src/verify-website.py "$PAGE_URL" --attempts 5
+        run: |
+          if [ "$PAGES_MODE" = redirect ]; then
+            python3 site-src/verify-website.py "$PAGE_URL" --redirect-artifact pages-site --attempts 5
+          else
+            python3 site-src/verify-website.py "$PAGE_URL" --attempts 5
+          fi

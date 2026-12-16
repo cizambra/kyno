@@ -1,22 +1,53 @@
 # Maintaining the Kyno website
 
-GitHub Pages serves the committed `site/` directory. Changes under `site/`
+Netlify is the primary website at https://kyno.epicureandigital.com/.
+GitHub Pages serves a separate legacy artifact generated from the committed
+`site/` directory by `site-src/build-pages.py`. Changes under `site/`
 deploy automatically after they merge into `main` through
-`.github/workflows/pages.yml`.
+`.github/workflows/pages.yml`. Each existing HTML route redirects directly to
+its matching custom-domain page, with query parameters and fragments preserved
+when JavaScript runs. The immediate HTML refresh and visible link also work
+without JavaScript, but cannot reliably preserve those URL components.
+The redirect pages do not load analytics; the destination retains its existing
+tracking. Static assets, JSON exports and the legacy sitemap remain available.
 
 Netlify serves a separate export of the same directory. Run
 `python site-src/build-netlify.py` to write `netlify-site/`; preview it using
 `python -m http.server --directory netlify-site 8000`. Netlify builds with
 `CONTEXT=production` are indexable; other contexts emit a path-wide noindex
 header. The default Netlify hostname shares the production build and is not
-isolated by this header. Keep GitHub Pages as a working fallback: do not
-change its source URL scheme, disable it, or redirect it without approval.
+isolated by this header.
 
 The homepage introduces Kyno and provides the quick start. `site/how-it-works/`
 explains direction and the agency model; `site/demo/` replays a recorded
 support workflow; `site/faq/` covers integration questions.
 Keep these pages linked through navigation on desktop and mobile. Older homepage
 question fragments (`/#faq-*`) redirect to the corresponding FAQ answer.
+
+## Legacy redirect and recovery
+
+Generate and inspect both Pages modes locally:
+
+```bash
+python site-src/build-pages.py
+python -m http.server --directory pages-site 8000
+# Restore the full website into the separate artifact (no deployment):
+python site-src/build-pages.py --mode fallback
+```
+
+The Pages workflow verifies the Netlify destination and matching sitemap before
+publishing redirects, then compares the published legacy artifact to the build.
+If Netlify is unavailable, manually run **Deploy site to Pages** on `main`
+with mode `fallback` to restore the original full site without depending on
+Netlify. This restores an independent site at the old address, not automatic
+failover. A later qualifying push or manual run in `redirect` mode will
+restore the redirect artifact after the destination checks pass.
+Do not disable GitHub Pages or change DNS as part of this workflow.
+The canonical sitemap is the custom-domain sitemap; keep the old sitemap
+available during migration for legacy URL discovery.
+
+The static HTML redirect response is HTTP 200, not an HTTP 301. Keep all
+legacy pages crawlable so search engines can follow the immediate refresh.
 
 ## Preview before merging
 
@@ -72,10 +103,12 @@ whether Kyno fits their workflow. Keep detailed setup and troubleshooting in
 
 Before switching discovery links, run `python site-src/verify-website.py
 https://kyno.epicureandigital.com/` from a network with public DNS and TLS.
-Also verify the legacy Pages site independently. Retain its Search Console
-property; no ownership, sitemap submission, or indexing changes are part
-of this patch. Check the LaunchNest listing and badge separately: the badge
-currently measures the old hostname, not the new custom domain.
+For redirects, verify the legacy Pages artifact independently with
+`python site-src/verify-website.py https://cizambra.github.io/kyno/
+--redirect-artifact pages-site`. Retain its Search Console property; no
+ownership, sitemap submission, or indexing changes are part of this patch.
+Check the LaunchNest listing and badge separately: the badge currently measures
+the old hostname, not the new custom domain.
 
 The legacy GitHub Pages site is hosted under `/kyno/`. Crawlers read `robots.txt` only from the
 host root, `https://cizambra.github.io/robots.txt`; putting one in this

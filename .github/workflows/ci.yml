@@ -24,7 +24,7 @@ jobs:
         if: matrix.python-version == '3.12'
         with:
           node-version: '22'
-      - run: node --test tests/checks/site_animation.test.cjs
+      - run: node --test tests/checks/site_animation.test.cjs tests/checks/pages_redirect.test.cjs
         if: matrix.python-version == '3.12'
 
   framework-acceptance:

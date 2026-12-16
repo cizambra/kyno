@@ -6,7 +6,7 @@
 [![Tests](https://github.com/cizambra/kyno/actions/workflows/ci.yml/badge.svg)](https://github.com/cizambra/kyno/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/pypi/pyversions/kyno)](https://pypi.org/project/kyno/)
 [![License](https://img.shields.io/badge/license-MIT%20%2B%20ELv2-blue)](https://github.com/cizambra/kyno/blob/main/LICENSE)
-[![Site](https://img.shields.io/badge/site-cizambra.github.io%2Fkyno-blue)](https://cizambra.github.io/kyno/)
+[![Site](https://img.shields.io/badge/site-kyno.epicureandigital.com-blue)](https://kyno.epicureandigital.com/)
 
 **Kyno makes direction a first-class runtime primitive for principled
 judgment in agents.** It gives running agents a shared, versioned source of
@@ -186,7 +186,7 @@ authentication, and deployment.
 
 ## Documentation
 
-The [website FAQ](https://cizambra.github.io/kyno/faq/) covers Git and system
+The [website FAQ](https://kyno.epicureandigital.com/faq/) covers Git and system
 prompts, when Kyno is useful, and its relationship to governance and verification.
 The [documentation index](https://github.com/cizambra/kyno/blob/main/docs/README.md) provides a reading order for integration:
 

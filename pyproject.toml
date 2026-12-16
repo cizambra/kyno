@@ -29,7 +29,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://cizambra.github.io/kyno/"
+Homepage = "https://kyno.epicureandigital.com/"
 Source = "https://github.com/cizambra/kyno"
 Issues = "https://github.com/cizambra/kyno/issues"
 

@@ -3,7 +3,7 @@ name: Deploy site to Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**"]
+    paths: ["site/**", ".github/workflows/pages.yml", "site-src/verify-website.py"]
   workflow_dispatch:
 
 permissions:
@@ -29,3 +29,7 @@ jobs:
           path: site/
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published website and essential assets
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python3 site-src/verify-website.py "$PAGE_URL" --attempts 5

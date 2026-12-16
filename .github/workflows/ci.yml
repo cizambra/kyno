@@ -20,6 +20,12 @@ jobs:
       - run: python -m pytest -q --cov=kyno --cov-fail-under=90 --cov-report=term-missing:skip-covered
       - run: python -m ruff check .
       - run: python -m ruff format --check .
+      - uses: actions/setup-node@v4
+        if: matrix.python-version == '3.12'
+        with:
+          node-version: '22'
+      - run: node --test tests/checks/site_animation.test.cjs
+        if: matrix.python-version == '3.12'
 
   framework-acceptance:
     runs-on: ubuntu-latest

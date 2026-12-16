@@ -51,9 +51,13 @@
   var operatorRoute=document.getElementById('route-operator');
   var agents=[1,2,3,4].map(function(n){
     var el=document.getElementById('agent-'+n);
-    return {el:el,version:el.querySelector('.agent-version')};
+    return {el:el,version:el&&el.querySelector('.agent-version')};
   });
-  if(!operator||!store||!eventEl) return;
+  var toggle=document.querySelector('.animation-toggle');
+  if(!operator||!store||!eventEl||!storeVersion||!storeTime||!changeCopy||
+    !operatorRoute||!toggle||!document.querySelector('.lifecycle')||
+    stages.some(function(el){return !el;})||routes.some(function(el){return !el;})||
+    agents.some(function(a){return !a.el||!a.version;})) return;
 
   var CHANGES={
     8:'Say the hard number first.',
@@ -155,7 +159,6 @@
     later(17700,function(){round(10);});
     later(25900,function(){play();});
   }
-  var toggle=document.querySelector('.animation-toggle');
   toggle.hidden=false;
   toggle.addEventListener('click',function(){
     var paused=toggle.getAttribute('aria-pressed')!=='true';

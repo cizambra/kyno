@@ -4,6 +4,14 @@ GitHub Pages serves the committed `site/` directory. Changes under `site/`
 deploy automatically after they merge into `main` through
 `.github/workflows/pages.yml`.
 
+Netlify serves a separate export of the same directory. Run
+`python site-src/build-netlify.py` to write `netlify-site/`; preview it using
+`python -m http.server --directory netlify-site 8000`. Netlify builds with
+`CONTEXT=production` are indexable; other contexts emit a path-wide noindex
+header. The default Netlify hostname shares the production build and is not
+isolated by this header. Keep GitHub Pages as a working fallback: do not
+change its source URL scheme, disable it, or redirect it without approval.
+
 The homepage introduces Kyno and provides the quick start. `site/how-it-works/`
 explains direction and the agency model; `site/demo/` replays a recorded
 support workflow; `site/faq/` covers integration questions.
@@ -51,18 +59,25 @@ whether Kyno fits their workflow. Keep detailed setup and troubleshooting in
 
 ## Search discovery after deployment
 
-1. Verify the URL-prefix property `https://cizambra.github.io/kyno/` in
+1. Verify the URL-prefix property `https://kyno.epicureandigital.com/` in
    [Google Search Console](https://search.google.com/search-console/).
    Follow its ownership-verification instructions; keep verification files
    or metadata committed if that method requires them.
-2. Submit `https://cizambra.github.io/kyno/sitemap.xml` through the Sitemaps
+2. Submit `https://kyno.epicureandigital.com/sitemap.xml` through the Sitemaps
    report. Check that all listed pages return HTTP 200 and identify the
    same URLs with their canonical links.
 3. Inspect the homepage with URL Inspection and request indexing. Check the
    indexing report after Google has crawled the pages. Submission does not
    guarantee indexing or rankings.
 
-The site is hosted under `/kyno/`. Crawlers read `robots.txt` only from the
+Before switching discovery links, run `python site-src/verify-website.py
+https://kyno.epicureandigital.com/` from a network with public DNS and TLS.
+Also verify the legacy Pages site independently. Retain its Search Console
+property; no ownership, sitemap submission, or indexing changes are part
+of this patch. Check the LaunchNest listing and badge separately: the badge
+currently measures the old hostname, not the new custom domain.
+
+The legacy GitHub Pages site is hosted under `/kyno/`. Crawlers read `robots.txt` only from the
 host root, `https://cizambra.github.io/robots.txt`; putting one in this
 project's `site/` directory would not control crawling. Any host-wide rules
 belong to that root website.
